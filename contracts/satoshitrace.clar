@@ -72,6 +72,51 @@
     }
 )
 
+;; --- Private Helpers ---
+;; Validates that a stage string is one of the known lifecycle stages
+(define-private (is-valid-stage (stage (string-ascii 32)))
+    (or
+        (is-eq stage "REGISTERED")
+        (is-eq stage "MANUFACTURED")
+        (is-eq stage "QUALITY_CHECKED")
+        (is-eq stage "IN_TRANSIT")
+        (is-eq stage "CUSTOMS_CLEARED")
+        (is-eq stage "WAREHOUSED")
+        (is-eq stage "RECEIVED")
+        (is-eq stage "ON_SHELF")
+        (is-eq stage "SOLD")
+        (is-eq stage "DELIVERED")
+        (is-eq stage "RECALLED")
+        (is-eq stage "DAMAGED")
+        (is-eq stage "RETURNED")
+        (is-eq stage "DESTROYED")
+        (is-eq stage "DISPUTED")
+        (is-eq stage "OWNERSHIP_TRANSFERRED")
+    )
+)
+
+;; Validates that a status string is one of the known product statuses
+(define-private (is-valid-status (status (string-ascii 32)))
+    (or
+        (is-eq status "REGISTERED")
+        (is-eq status "MANUFACTURED")
+        (is-eq status "QUALITY_CHECKED")
+        (is-eq status "IN_TRANSIT")
+        (is-eq status "CUSTOMS_CLEARED")
+        (is-eq status "WAREHOUSED")
+        (is-eq status "RECEIVED")
+        (is-eq status "ON_SHELF")
+        (is-eq status "SOLD")
+        (is-eq status "DELIVERED")
+        (is-eq status "RECALLED")
+        (is-eq status "DAMAGED")
+        (is-eq status "RETURNED")
+        (is-eq status "DESTROYED")
+        (is-eq status "DISPUTED")
+        (is-eq status "OWNERSHIP_TRANSFERRED")
+    )
+)
+
 ;; --- Public Functions ---
 
 ;; Register a new product
@@ -103,6 +148,7 @@
 )
 
 ;; Log a new checkpoint
+;; #[allow(unchecked_data)]
 (define-public (log-checkpoint
     (product-id uint)
     (stage (string-ascii 32))
@@ -114,6 +160,7 @@
             (product (unwrap! (map-get? Products product-id) err-product-not-found))
             (new-seq (+ (get checkpoint-count product) u1))
         )
+        (asserts! (is-valid-stage stage) err-invalid-stage)
         (asserts! (not (is-eq (get status product) "RECALLED")) err-product-recalled)
         (asserts! (not (is-eq (get status product) "DESTROYED")) err-product-destroyed)
         (map-insert Checkpoints {product-id: product-id, seq: new-seq} {
@@ -134,6 +181,7 @@
 )
 
 ;; Transfer custody
+;; #[allow(unchecked_data)]
 (define-public (transfer-ownership
     (product-id uint)
     (new-owner principal)
@@ -175,7 +223,8 @@
     )
 )
 
-;; Flag a checkpoint
+;; Flag a checkpoint - permissionless, any address can flag
+;; #[allow(unchecked_data)]
 (define-public (flag-checkpoint
     (product-id uint)
     (checkpoint-seq uint)
@@ -202,7 +251,8 @@
     )
 )
 
-;; Resolve a flag
+;; Resolve a flag - only current owner
+;; #[allow(unchecked_data)]
 (define-public (resolve-flag
     (product-id uint)
     (checkpoint-seq uint)
@@ -232,7 +282,8 @@
     )
 )
 
-;; Update the state/status manually
+;; Update the top-level status manually (e.g. RECALLED) - only current owner
+;; #[allow(unchecked_data)]
 (define-public (update-product-status
     (product-id uint)
     (status (string-ascii 32)))
@@ -241,6 +292,7 @@
             (product (unwrap! (map-get? Products product-id) err-product-not-found))
         )
         (asserts! (is-eq tx-sender (get current-owner product)) err-not-owner)
+        (asserts! (is-valid-status status) err-invalid-status)
         (map-set Products product-id (merge product {
             status: status
         }))
@@ -315,4 +367,8 @@
         product (get status product)
         ""
     )
+)
+
+(define-read-only (get-resolution (product-id uint) (checkpoint-seq uint))
+    (map-get? Resolutions {product-id: product-id, seq: checkpoint-seq})
 )
