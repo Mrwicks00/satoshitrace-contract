@@ -95,7 +95,7 @@
             status: "REGISTERED",
             checkpoint-count: u0,
             open-flags: u0,
-            created-at: block-height,
+            created-at: stacks-block-height,
             metadata-uri: metadata-uri
         })
         (ok product-id)
@@ -121,7 +121,7 @@
             stage: stage,
             location: location,
             notes: notes,
-            timestamp: block-height,
+            timestamp: stacks-block-height,
             metadata-uri: metadata-uri,
             flagged: false
         })
@@ -153,7 +153,7 @@
             stage: "OWNERSHIP_TRANSFERRED",
             location: u"",
             notes: notes,
-            timestamp: block-height,
+            timestamp: stacks-block-height,
             metadata-uri: none,
             flagged: false
         })
@@ -162,7 +162,7 @@
         (map-insert OwnershipHistory {product-id: product-id, seq: new-seq} {
             from: current-owner,
             to: new-owner,
-            block-height: block-height,
+            block-height: stacks-block-height,
             notes: notes
         })
         
@@ -189,7 +189,7 @@
         
         (map-insert Flags {product-id: product-id, seq: checkpoint-seq, flagger: tx-sender} {
             reason: reason,
-            block-height: block-height
+            block-height: stacks-block-height
         })
         
         (map-set Checkpoints {product-id: product-id, seq: checkpoint-seq} (merge checkpoint {
@@ -219,7 +219,7 @@
         (map-set Resolutions {product-id: product-id, seq: checkpoint-seq} {
             resolution: resolution,
             resolver: tx-sender,
-            block-height: block-height
+            block-height: stacks-block-height
         })
         
         (map-set Checkpoints {product-id: product-id, seq: checkpoint-seq} (merge checkpoint {
