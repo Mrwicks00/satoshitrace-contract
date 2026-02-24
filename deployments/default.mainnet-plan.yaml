@@ -11,7 +11,7 @@ plan:
         - contract-publish:
             contract-name: satoshitrace
             expected-sender: SP1GNDB8SXJ51GBMSVVXMWGTPRFHGSMWNNBEY25A4
-            cost: 1276715
+            cost: 114180
             path: contracts/satoshitrace.clar
             anchor-block-only: true
             clarity-version: 4
